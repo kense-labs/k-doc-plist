@@ -1,6 +1,6 @@
 # k-doc-plist
 
-K0253 · 属性列表 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0253 · 属性列表 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 XML Property List (<dict><key>..</key><string/integer/true/false/></dict>) 解析，检测重复键、未闭合标签与非法值标签。
 
@@ -11,7 +11,7 @@ XML Property List (<dict><key>..</key><string/integer/true/false/></dict>) 解�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import doc_plist;`：
 
 ```sh
-k add kense-labs/k-doc-plist --version "^0.1.0"
+k add kense-labs/k-doc-plist --version "^0.1.1"
 k lock
 k audit
 ```
