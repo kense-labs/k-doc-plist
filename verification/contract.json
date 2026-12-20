@@ -1,0 +1,8 @@
+{
+  "scope": "XML Property List (<dict><key>..</key><string/integer/true/false/></dict>) 解析，检测重复键、未闭合标签与非法值标签。",
+  "domain": "覆盖合法键值对、重复键、缺失闭合标签与非法值标签共 24 组样本。",
+  "mutant": [
+    "if dup_idx >= 0 {",
+    "if dup_idx > 999 {"
+  ]
+}
