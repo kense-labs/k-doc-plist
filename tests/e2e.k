@@ -13,5 +13,19 @@ fn main() {
 
     var d2 = doc_plist::PlistDict { .. };
     assert(doc_plist::parse_plist("<dict><key>a</key><bad/></dict>", d2) == 2);
+
+    // Whitespace, <false/>, syntax errors, unclosed tags, capacity & diagnostics
+    assert(doc_plist::parse_plist(" <dict> <key>f</key> <false/> </dict> ", d2) == 0 && d2.items[0].val[..] == "false");
+    assert(doc_plist::parse_plist("bad", d2) == 1);
+    assert(doc_plist::parse_plist("<dict></dict>x", d2) == 1);
+    assert(doc_plist::parse_plist("<dict><bad/></dict>", d2) == 2);
+    assert(doc_plist::parse_plist("<dict><key>a</key><string>unclosed", d2) == 2);
+    assert(doc_plist::parse_plist("<dict><key>a</key><integer></integer></dict>", d2) == 2);
+    assert(doc_plist::parse_plist("<dict>", d2) == 1);
+    assert(doc_plist::parse_plist("<dict><key>k0</key><true/><key>k1</key><true/><key>k2</key><true/><key>k3</key><true/><key>k4</key><true/><key>k5</key><true/><key>k6</key><true/><key>k7</key><true/><key>k8</key><true/><key>k9</key><true/><key>k10</key><true/><key>k11</key><true/><key>k12</key><true/><key>k13</key><true/><key>k14</key><true/><key>k15</key><true/><key>k16</key><true/></dict>", d2) == 4);
+    assert(doc_plist::plist_diagnostic(0) == "ok");
+    assert(doc_plist::plist_diagnostic(1) == "missing_dict_wrapper");
+    assert(doc_plist::plist_diagnostic(2) == "invalid_key_or_value");
+    assert(doc_plist::plist_diagnostic(4) == "capacity_exceeded");
     print("E2E OK");
 }
