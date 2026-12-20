@@ -1,6 +1,6 @@
 # 有限域契约验证
 
-- 实现提交 `3088ce6e5e7988fd8241dd03fc8db0136c9a603d`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `1a6d40d1c279c0ec9e83b8e895c5f61dad4b67e4`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为XML Property List (<dict><key>..</key><string/integer/true/false/></dict>) 解析，检测重复键、未闭合标签与非法值标签。
 - [独立判据及枚举](model.k) 生成 24 个观察值，期望为真的有 3 个，为假的有 21 个。
 - 输入边界为覆盖合法键值对、重复键、缺失闭合标签与非法值标签共 24 组样本。
