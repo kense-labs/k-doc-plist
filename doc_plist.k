@@ -1,7 +1,7 @@
 namespace doc_plist;
 
 import std;
-import .internal.core;
+import .internal.doc_plist_core;
 
 struct PlistItem {
     key:  u8[..31] = "",
@@ -42,23 +42,23 @@ fn find_key(d: PlistDict&, k: const u8[:]) -> i64 {
 fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
     var next = PlistDict { .. };
     var p: i64 = 0;
-    core::skip_ws(src, p);
+    doc_plist_core::skip_ws(src, p);
     if !starts_with(src[p..], "<dict>") {
         return 1;
     }
     p += 6;
     while p < src.len {
-        core::skip_ws(src, p);
+        doc_plist_core::skip_ws(src, p);
         if starts_with(src[p..], "</dict>") {
             p += 7;
-            core::skip_ws(src, p);
+            doc_plist_core::skip_ws(src, p);
             if p != src.len {
                 return 1;
             }
             out = next;
             return 0;
         }
-        let ks, ke, ok_k = core::read_tag_content(src, p, "<key>", "</key>");
+        let ks, ke, ok_k = doc_plist_core::read_tag_content(src, p, "<key>", "</key>");
         if !ok_k || ke <= ks || ke - ks > 31 {
             return 2;
         }
@@ -67,18 +67,18 @@ fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
         if dup_idx >= 0 {
             return 3;
         }
-        core::skip_ws(src, p);
+        doc_plist_core::skip_ws(src, p);
         var val:  u8[..63] = "";
         var kind: i64      = 0;
         if starts_with(src[p..], "<string>") {
-            let vs, ve, ok_v = core::read_tag_content(src, p, "<string>", "</string>");
+            let vs, ve, ok_v = doc_plist_core::read_tag_content(src, p, "<string>", "</string>");
             if !ok_v || ve - vs > 63 {
                 return 2;
             }
             val = src[vs..ve];
             kind = 1;
         } else if starts_with(src[p..], "<integer>") {
-            let vs, ve, ok_v = core::read_tag_content(src, p, "<integer>", "</integer>");
+            let vs, ve, ok_v = doc_plist_core::read_tag_content(src, p, "<integer>", "</integer>");
             if !ok_v || ve <= vs || ve - vs > 63 {
                 return 2;
             }

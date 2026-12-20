@@ -1,4 +1,4 @@
-namespace core;
+namespace doc_plist_core;
 
 import std;
 
