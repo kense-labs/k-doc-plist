@@ -32,7 +32,7 @@ fn plist_diagnostic(rc: i64) -> const u8[:] {
 
 fn find_key(d: PlistDict&, k: const u8[:]) -> i64 {
     for i in d.count {
-        if d.items[i].key[..] == k {
+        if d.items[(i) & 15].key[..] == k {
             return i;
         }
     }
@@ -43,13 +43,13 @@ fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
     var next = PlistDict { .. };
     var p: i64 = 0;
     doc_plist_core::skip_ws(src, p);
-    if !starts_with(src[p..], "<dict>") {
+    if !starts_with(doc_plist_core::_k_sub(src[..], p, src.len), "<dict>") {
         return 1;
     }
     p += 6;
     while p < src.len {
         doc_plist_core::skip_ws(src, p);
-        if starts_with(src[p..], "</dict>") {
+        if starts_with(doc_plist_core::_k_sub(src[..], p, src.len), "</dict>") {
             p += 7;
             doc_plist_core::skip_ws(src, p);
             if p != src.len {
@@ -62,7 +62,7 @@ fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
         if !ok_k || ke <= ks || ke - ks > 31 {
             return 2;
         }
-        let key = src[ks..ke];
+        let key = doc_plist_core::_k_sub(src[..], ks, ke);
         let dup_idx = find_key(next, key);
         if dup_idx >= 0 {
             return 3;
@@ -70,25 +70,25 @@ fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
         doc_plist_core::skip_ws(src, p);
         var val:  u8[..63] = "";
         var kind: i64      = 0;
-        if starts_with(src[p..], "<string>") {
+        if starts_with(doc_plist_core::_k_sub(src[..], p, src.len), "<string>") {
             let vs, ve, ok_v = doc_plist_core::read_tag_content(src, p, "<string>", "</string>");
             if !ok_v || ve - vs > 63 {
                 return 2;
             }
-            val = src[vs..ve];
+            val = doc_plist_core::_k_sub(src[..], vs, ve);
             kind = 1;
-        } else if starts_with(src[p..], "<integer>") {
+        } else if starts_with(doc_plist_core::_k_sub(src[..], p, src.len), "<integer>") {
             let vs, ve, ok_v = doc_plist_core::read_tag_content(src, p, "<integer>", "</integer>");
             if !ok_v || ve <= vs || ve - vs > 63 {
                 return 2;
             }
-            val = src[vs..ve];
+            val = doc_plist_core::_k_sub(src[..], vs, ve);
             kind = 2;
-        } else if starts_with(src[p..], "<true/>") {
+        } else if starts_with(doc_plist_core::_k_sub(src[..], p, src.len), "<true/>") {
             p += 7;
             val = "true";
             kind = 3;
-        } else if starts_with(src[p..], "<false/>") {
+        } else if starts_with(doc_plist_core::_k_sub(src[..], p, src.len), "<false/>") {
             p += 8;
             val = "false";
             kind = 3;
@@ -98,7 +98,7 @@ fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
         if next.count >= 16 {
             return 4;
         }
-        next.items[next.count] = PlistItem { key: key, val: val[..], kind: kind };
+        next.items[(next.count) & 15] = PlistItem { key: key, val: val[..], kind: kind };
         next.count += 1;
     }
     return 1;
