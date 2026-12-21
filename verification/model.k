@@ -38,4 +38,16 @@ fn main() {
             }
         }
     }
+    var d_api = doc_plist::PlistDict { .. };
+    let sample = "<dict><key>a</key><string>x</string><key>n</key><integer>7</integer><key>b</key><true/></dict>";
+    let rc_api = doc_plist::parse_plist(sample, d_api);
+    var sv = str(""); var iv: i64 = 0; var bv = false; var fmt = str("");
+    doc_plist::format_plist(d_api, fmt);
+    let post_api = rc_api == 0
+        && doc_plist::has_key(d_api, "a")
+        && doc_plist::get_string(d_api, "a", sv) && sv == "x"
+        && doc_plist::get_int(d_api, "n", iv) && iv == 7
+        && doc_plist::get_bool(d_api, "b", bv) && bv
+        && fmt == sample;
+    law(idx, true, rc_api == 0, post_api);
 }

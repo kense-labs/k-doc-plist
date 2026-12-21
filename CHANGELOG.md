@@ -2,6 +2,11 @@
 
 All notable changes to `k-doc-plist` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- Added `has_key`, `get_string`, `get_int`, `get_bool`, and `format_plist` public APIs with E2E tests and verification model coverage.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

@@ -27,5 +27,20 @@ fn main() {
     assert(doc_plist::plist_diagnostic(1) == "missing_dict_wrapper");
     assert(doc_plist::plist_diagnostic(2) == "invalid_key_or_value");
     assert(doc_plist::plist_diagnostic(4) == "capacity_exceeded");
+    assert(doc_plist::has_key(d, "app") && !doc_plist::has_key(d, "missing"));
+    var s_val = str("");
+    assert(doc_plist::get_string(d, "app", s_val) && s_val == "kense");
+    assert(!doc_plist::get_string(d, "port", s_val));
+    var i_val: i64 = 0;
+    assert(doc_plist::get_int(d, "port", i_val) && i_val == 8080);
+    assert(!doc_plist::get_int(d, "app", i_val));
+    var b_val = false;
+    assert(doc_plist::get_bool(d, "tls", b_val) && b_val);
+    assert(!doc_plist::get_bool(d, "app", b_val));
+    var rendered = str("");
+    doc_plist::format_plist(d, rendered);
+    assert(rendered == xml);
+    var roundtrip = doc_plist::PlistDict { .. };
+    assert(doc_plist::parse_plist(rendered[..], roundtrip) == 0 && roundtrip.count == 3);
     print("E2E OK");
 }

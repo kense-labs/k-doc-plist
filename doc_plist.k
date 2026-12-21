@@ -14,7 +14,7 @@ struct PlistDict {
     count: i64           = 0,
 }
 
-fn plist_diagnostic(rc: i64) -> const u8[:] {
+inline fn plist_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -30,13 +30,66 @@ fn plist_diagnostic(rc: i64) -> const u8[:] {
     return "capacity_exceeded";
 }
 
-fn find_key(d: PlistDict&, k: const u8[:]) -> i64 {
+inline fn find_key(d: PlistDict&, k: const u8[:]) -> i64 {
     for i in d.count {
         if d.items[(i) & 15].key[..] == k {
             return i;
         }
     }
     return -1;
+}
+
+inline fn has_key(d: PlistDict&, k: const u8[:]) -> bool {
+    return find_key(d, k) >= 0;
+}
+
+inline fn get_string(d: PlistDict&, k: const u8[:], out: u8[>..]&) -> bool {
+    out.clear();
+    let idx = find_key(d, k);
+    if idx < 0 || d.items[idx & 15].kind != 1 { return false; }
+    out.append(d.items[idx & 15].val[..]);
+    return true;
+}
+
+inline fn get_int(d: PlistDict&, k: const u8[:], out: i64&) -> bool {
+    let idx = find_key(d, k);
+    if idx < 0 || d.items[idx & 15].kind != 2 { return false; }
+    let v, ok = parse_int(d.items[idx & 15].val[..]);
+    if !ok { return false; }
+    out = v;
+    return true;
+}
+
+inline fn get_bool(d: PlistDict&, k: const u8[:], out: bool&) -> bool {
+    let idx = find_key(d, k);
+    if idx < 0 || d.items[idx & 15].kind != 3 { return false; }
+    let s = d.items[idx & 15].val[..];
+    if s == "true" { out = true; return true; }
+    if s == "false" { out = false; return true; }
+    return false;
+}
+
+fn format_plist(d: PlistDict&, out: u8[>..]&) {
+    out.clear();
+    out.append("<dict>");
+    for i in d.count {
+        let it = d.items[i & 15];
+        out.append("<key>");
+        out.append(it.key[..]);
+        out.append("</key>");
+        if it.kind == 1 {
+            out.append("<string>");
+            out.append(it.val[..]);
+            out.append("</string>");
+        } else if it.kind == 2 {
+            out.append("<integer>");
+            out.append(it.val[..]);
+            out.append("</integer>");
+        } else if it.kind == 3 {
+            if it.val[..] == "true" { out.append("<true/>"); } else { out.append("<false/>"); }
+        }
+    }
+    out.append("</dict>");
 }
 
 fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
@@ -55,7 +108,10 @@ fn parse_plist(src: const u8[:], out: PlistDict&) -> i64 {
             if p != src.len {
                 return 1;
             }
-            out = next;
+            for i in next.count {
+                out.items[i & 15] = next.items[i & 15];
+            }
+            out.count = next.count;
             return 0;
         }
         let ks, ke, ok_k = doc_plist_core::read_tag_content(src, p, "<key>", "</key>");

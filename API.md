@@ -3,8 +3,14 @@
 建议导入名为 `doc_plist`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-parse_plist(input, options) -> Result
-plist_diagnostic(error) -> Diagnostic
+parse_plist(src, out) -> i64
+find_key(d, k) -> i64
+has_key(d, k) -> bool
+get_string(d, k, out) -> bool
+get_int(d, k, out) -> bool
+get_bool(d, k, out) -> bool
+format_plist(d, out) -> void
+plist_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |
