@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `e66015be7f308b9abce91ec73372de4c4c2300f2`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `dc711dcc1170d9fa2f77802cd536418eab567ba9`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为XML Property List (<dict><key>..</key><string/integer/true/false/></dict>) 解析，检测重复键、未闭合标签与非法值标签。
-- [独立判据及枚举](model.k) 生成 24 个观察值，期望为真的有 3 个，为假的有 21 个。
+- [独立判据及枚举](model.k) 生成 25 个观察值，期望为真的有 4 个，为假的有 21 个。
 - 输入边界为覆盖合法键值对、重复键、缺失闭合标签与非法值标签共 24 组样本。
-- 契约文件 SHA-256 为 `afec07482af3ecec5b295a7a19fb193b17d4d7d4fee5a7bc0137f820ed3599fe`。
+- 契约文件 SHA-256 为 `c4b3d1db56070a0f098e209f4f2fbed4ca108eaf9a705ce4d883363970a3f394`。
 
 ## 结果
 
 ```text
-states: 47 generated, 24 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=23 Evaluate=23
-VERDICT: PASS
 states: 49 generated, 25 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=24 Evaluate=24
+VERDICT: PASS
+states: 51 generated, 26 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=25 Evaluate=25
 VERDICT: PASS
 ```
 
