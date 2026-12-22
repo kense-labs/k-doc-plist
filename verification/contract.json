@@ -4,5 +4,12 @@
   "mutant": [
     "if dup_idx >= 0 {",
     "if dup_idx > 999 {"
-  ]
+  ],
+  "verifiedBounds": {
+    "full": 25,
+    "prefix": 24,
+    "previousFull": 24,
+    "previousSource": "e66015be7f308b9abce91ec73372de4c4c2300f2",
+    "preservedRowsSha256": "ffb87c160f1ca1af7dd10e16924e5e8c4b9b0dc34d5efe855ab42b634e286b0e"
+  }
 }
